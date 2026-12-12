@@ -27,7 +27,7 @@ enum Classifier {
     static func classify(_ raw: String) -> Classification {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let firstLine = text.components(separatedBy: "\n").first ?? ""
-        let digits = text.unicodeScalars.filter { (scalar: Unicode.Scalar) in scalar.properties.isNumeric }.count
+        let digits = text.count(where: { (ch: Character) in ch.isNumber })
 
         let isURL = hasPrefixCI(firstLine, "https://") || hasPrefixCI(firstLine, "http://") || hasPrefixCI(firstLine, "www.")
         let trimmedDigits = text.replacingOccurrences(of: "[\\s-]", with: "", options: .regularExpression)
