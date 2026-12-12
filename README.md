@@ -48,7 +48,12 @@ Everything stays in `localStorage` on this device only. Nothing is uploaded.
 ```bash
 git clone https://github.com/wtrsanpat/Daylight.git
 cd Daylight/native-macos
-swift run            # run it during development
+swift run
+```
+
+That launches Daylight right away (look for the ☀️ in your menu bar). To build an optimized binary instead:
+
+```bash
 swift build -c release
 ```
 

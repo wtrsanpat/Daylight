@@ -27,12 +27,12 @@ enum Classifier {
     static func classify(_ raw: String) -> Classification {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let firstLine = text.components(separatedBy: "\n").first ?? ""
-        let digits = text.unicodeScalars.filter(\.isNumber).count
+        let digits = text.unicodeScalars.filter { (scalar: Unicode.Scalar) in scalar.properties.isNumeric }.count
 
         let isURL = hasPrefixCI(firstLine, "https://") || hasPrefixCI(firstLine, "http://") || hasPrefixCI(firstLine, "www.")
         let trimmedDigits = text.replacingOccurrences(of: "[\\s-]", with: "", options: .regularExpression)
         let isOTP = (4...8).contains(trimmedDigits.count)
-            && trimmedDigits.allSatisfy(\.isNumber) && digits == trimmedDigits.count
+            && trimmedDigits.allSatisfy { (ch: Character) in ch.isNumber } && digits == trimmedDigits.count
         let isAPIKey = matches(text, #"sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{10,}"#)
         let isCard = matches(text, #"\b(?:\d[ -]?){13,19}\b"#) && (13...19).contains(digits)
         let isPasswordCtx = matches(text, #"(?i)(password|passcode|passphrase|secret|token|api[\s_-]?key|wi-?fi|pin)\b[^:\n]{0,24}[:=]"#)

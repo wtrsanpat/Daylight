@@ -103,11 +103,20 @@ struct HistoryView: View {
             .padding()
 
             if shown.isEmpty {
-                ContentUnavailableView(
-                    "Nothing in daylight yet",
-                    systemImage: "sun.max",
-                    description: Text("Copy something anywhere on your Mac and it will be remembered here — privately."))
-                    .frame(maxHeight: .infinity)
+                // Hand-built empty state so the app still builds on macOS 13
+                // (ContentUnavailableView needs macOS 14).
+                VStack(spacing: 8) {
+                    Image(systemName: "sun.max")
+                        .font(.system(size: 44))
+                        .foregroundStyle(.orange)
+                    Text("Nothing in daylight yet").font(.headline)
+                    Text("Copy something anywhere on your Mac and it will be remembered here — privately.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 320)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
             } else {
                 List(shown) { item in
                     RowView(item: item)

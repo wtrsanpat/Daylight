@@ -86,11 +86,11 @@ final class DaylightStore: ObservableObject {
 
     private func load() {
         guard let data = try? Data(contentsOf: fileURL),
-              let decoded = try? JSONDecoder().daylight.decode([ClipItem].self, from: data) else { return }
+              let decoded = try? DaylightJSON.decoder.decode([ClipItem].self, from: data) else { return }
         items = Self.pruned(decoded).sorted { $0.capturedAt > $1.capturedAt }
     }
     private func save(_ items: [ClipItem]) {
-        guard let data = try? JSONEncoder.daylight.encode(items) else { return }
+        guard let data = try? DaylightJSON.encoder.encode(items) else { return }
         try? data.write(to: fileURL, options: .atomic)
     }
 }
@@ -113,9 +113,19 @@ final class DaylightSettings: ObservableObject {
 }
 
 private extension Int { var nonZero: Int? { self == 0 ? nil : self } }
-private extension JSONDecoder {
-    static var daylight: JSONDecoder { let d = JSONDecoder(); d.dateEncodingStrategy = .iso8601; d.dateDecodingStrategy = .iso8601; return d }
-}
-private extension JSONEncoder {
-    static var daylight: JSONEncoder { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; e.outputFormatting = [.sortedKeys]; return e }
+
+/// Shared coders. Dates are stored as ISO-8601 strings so `history.json`
+/// stays human-readable and diffable.
+enum DaylightJSON {
+    static var decoder: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }
+    static var encoder: JSONEncoder {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        e.outputFormatting = [.sortedKeys]
+        return e
+    }
 }
