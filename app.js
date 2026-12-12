@@ -294,7 +294,7 @@
         var gone = isExpired(it);
         var tags = ['<span class="tag">' + KIND_LABEL[it.kind] + "</span>"];
         if (it.pinned) tags.push('<span class="tag pin">Pinned</span>');
-        if (it.sensitive && !gone) tags.push('<span class="tag warn">Sensitive</span>');
+        if (it.sensitive && !gone && it.kind !== "sensitive") tags.push('<span class="tag warn">Sensitive</span>');
         if (gone) tags.push('<span class="tag exp">Expired</span>');
         else if (it.expiresAt && settings.expire) tags.push('<span class="tag warn" data-countdown="' + it.expiresAt + '">' + countdownText(it) + "</span>");
         var blurCls = (isBlurred(it) || gone) ? " blurred" : (it.text.indexOf("\n") > -1 || it.text.length > 60 ? " plain" : "");
@@ -306,7 +306,7 @@
             '<div class="clip-body">' +
               '<div class="clip-preview' + blurCls + '">' + label + "</div>" +
               expiryBar(it) +
-              '<div class="clip-meta">' + tags.join("") + '<span class="clip-time">' + relTime(it.capturedAt) + " · " + esc(it.source) + "</span></div>" +
+              '<div class="clip-meta">' + tags.join("") + '<span class="clip-time">' + relTime(it.capturedAt) + '</span><span class="src-chip"><span class="src-dot ' + esc(it.source) + '">' + esc(it.source.charAt(0)) + "</span>" + esc(it.source) + "</span></div>" +
             "</div>" +
             '<div class="clip-actions">' +
               '<button type="button" class="icon-btn act-copy" data-act="copy" data-id="' + it.id + '" title="Copy again" aria-label="Copy again">' + I.copy + "</button>" +
@@ -342,7 +342,7 @@
 
     var iconKey = (it.kind === "sensitive" || (it.sensitive && it.kind === "text")) ? "sensitive" : it.kind;
     var html = "<h2>Memory details</h2>";
-    html += '<div class="detail-kind"><span class="clip-ico ' + iconKey + '">' + I[iconKey] + '</span><div><div class="detail-kind-name">' + KIND_LABEL[it.kind] + '</div><div class="detail-kind-sub">' + (it.sensitive ? "Sensitive · " : "") + relTime(it.capturedAt) + " · " + esc(it.source) + "</div></div></div>";
+    html += '<div class="detail-kind"><span class="clip-ico ' + iconKey + '">' + I[iconKey] + '</span><div><div class="detail-kind-name">' + KIND_LABEL[it.kind] + '</div><div class="detail-kind-sub">' + (it.sensitive ? "Sensitive · " : "") + relTime(it.capturedAt) + '</div></div><span class="src-chip" style="margin-left:auto"><span class="src-dot ' + esc(it.source) + '">' + esc(it.source.charAt(0)) + "</span>" + esc(it.source) + "</span></div>";
     html += '<div class="detail-preview' + ((isBlurred(it) || gone) ? " blurred" : "") + '">' + esc(it.text) + "</div>";
     if (settings.expire && it.expiresAt && !gone) html += expiryBar(it);
     html += '<dl class="detail-rows">' + rows.map(function (r) {

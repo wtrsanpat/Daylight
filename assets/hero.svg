@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd98a"/><stop offset=".32" stop-color="#ffb45e"/>
+      <stop offset=".58" stop-color="#ff8f45"/><stop offset=".82" stop-color="#e86a38"/>
+      <stop offset="1" stop-color="#b84a2e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff4c8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd678" stop-opacity=".55"/><stop offset="1" stop-color="#ffd678" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcf87"/><stop offset="1" stop-color="#ff8f1f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="cardsh" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#782600" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="470" fill="url(#sky)"/>
+  <rect x="880" y="-160" width="560" height="560" fill="url(#glow)"/>
+  <ellipse cx="240" cy="96" rx="190" ry="34" fill="#ffffff" opacity=".35" filter="url(#soft)"/>
+  <ellipse cx="1020" cy="60" rx="230" ry="40" fill="#ffffff" opacity=".28" filter="url(#soft)"/>
+  <path d="M0 330 C 260 262 480 318 760 288 C 1020 260 1180 306 1280 282 L1280 470 L0 470 Z" fill="#78260a" opacity=".30"/>
+  <path d="M0 392 C 320 332 620 384 900 354 C 1080 334 1200 362 1280 344 L1280 470 L0 470 Z" fill="#4a1406" opacity=".42"/>
+  <g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+    <circle cx="212" cy="152" r="66" fill="url(#sun)"/>
+    <g stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".95">
+      <path d="M212 58v22M212 224v22M118 152h22M284 152h22M145 85l15 15M264 204l15 15M279 85l-15 15M160 204l-15 15"/>
+    </g>
+    <text x="212" y="288" text-anchor="middle" font-size="72" font-weight="800" fill="#ffffff" letter-spacing="-2">Daylight</text>
+    <text x="212" y="326" text-anchor="middle" font-size="24" font-weight="600" fill="#fff3df">Clipboard Time Machine for Mac</text>
+    <text x="212" y="358" text-anchor="middle" font-size="17" fill="#ffe9cf">Mash ⌘V again. Time-travel through everything you copied.</text>
+    <g font-size="14.5" font-weight="700">
+      <rect x="72" y="380" width="110" height="30" rx="15" fill="#1d9e48"/><text x="127" y="400" text-anchor="middle" fill="#ffffff">macOS 13+</text>
+      <rect x="190" y="380" width="84" height="30" rx="15" fill="#0a84ff"/><text x="232" y="400" text-anchor="middle" fill="#ffffff">Swift</text>
+      <rect x="282" y="380" width="112" height="30" rx="15" fill="#1d9e48"/><text x="338" y="400" text-anchor="middle" fill="#ffffff">100% local</text>
+      <rect x="402" y="380" width="118" height="30" rx="15" fill="#2a1403" opacity=".82"/><text x="461" y="400" text-anchor="middle" fill="#ffffff">Zero uploads</text>
+    </g>
+  </g>
+  <g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" filter="url(#cardsh)">
+    <rect x="520" y="84" width="700" height="302" rx="22" fill="url(#glass)"/>
+    <rect x="520" y="84" width="700" height="302" rx="22" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/>
+    <rect x="544" y="106" width="14" height="14" rx="7" fill="#ff5f57"/>
+    <rect x="566" y="106" width="14" height="14" rx="7" fill="#febc2e"/>
+    <rect x="588" y="106" width="14" height="14" rx="7" fill="#28c840"/>
+    <rect x="700" y="102" width="320" height="24" rx="8" fill="#ffffff" opacity=".75"/>
+    <text x="860" y="119" text-anchor="middle" font-size="12.5" fill="#9a764e">Search everything you ever copied…</text>
+    <rect x="1036" y="100" width="64" height="28" rx="8" fill="#ff8f1f"/>
+    <text x="1068" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">⌘V again</text>
+    <g>
+      <rect x="544" y="142" width="56" height="56" rx="14" fill="#ff8f1f"/>
+      <text x="572" y="172" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff" letter-spacing="3">482916</text>
+      <rect x="616" y="150" width="96" height="18" rx="9" fill="#ff8f1f" opacity=".28"/>
+      <text x="664" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#7a3a00">Code · expires 8m</text>
+      <rect x="616" y="178" width="150" height="14" rx="7" fill="#2a1403" opacity=".14"/>
+    </g>
+    <g>
+      <rect x="544" y="212" width="56" height="56" rx="14" fill="#0a84ff"/>
+      <circle cx="572" cy="240" r="11" fill="none" stroke="#ffffff" stroke-width="4"/>
+      <rect x="616" y="220" width="210" height="18" rx="9" fill="#0a84ff" opacity=".24"/>
+      <text x="721" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#07579e">nasa.gov · pinned</text>
+      <rect x="616" y="248" width="330" height="14" rx="7" fill="#2a1403" opacity=".14"/>
+    </g>
+    <g>
+      <rect x="544" y="282" width="56" height="56" rx="14" fill="#f43f65"/>
+      <path d="M572 258c7 9 11 12 11 17a11 11 0 1 1-22 0c0-5 4-8 11-17z" fill="#ffffff"/>
+      <rect x="616" y="290" width="180" height="18" rx="9" fill="#f43f65" opacity=".24"/>
+      <text x="706" y="303" text-anchor="middle" font-size="11" font-weight="700" fill="#9e1b3d">2418 Mission Street…</text>
+      <rect x="616" y="318" width="260" height="14" rx="7" fill="#2a1403" opacity=".14"/>
+    </g>
+    <rect x="838" y="142" width="358" height="196" rx="16" fill="#ffffff" opacity=".88"/>
+    <text x="858" y="172" font-size="11" font-weight="700" letter-spacing="1.5" fill="#9a764e">MEMORY DETAILS</text>
+    <text x="858" y="208" font-size="17" font-weight="700" fill="#2a1403">482916</text>
+    <rect x="858" y="222" width="200" height="8" rx="4" fill="#ffb340"/>
+    <rect x="1058" y="222" width="118" height="8" rx="4" fill="#2a1403" opacity=".14"/>
+    <text x="858" y="258" font-size="13" fill="#6d4a2a">From Messages · 8m ago</text>
+    <text x="858" y="282" font-size="13" fill="#6d4a2a">Expires in 1m 48s</text>
+    <rect x="858" y="298" width="318" height="26" rx="8" fill="#ff8f1f"/>
+    <text x="1017" y="316" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Copy again</text>
+  </g>
+</svg>
