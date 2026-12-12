@@ -32,6 +32,7 @@
   }
 
   var settings = Object.assign({ blur: true, expire: true, retentionDays: 30 }, loadJSON(SETTINGS_KEY, {}));
+  if (typeof settings.darkMode !== "boolean") settings.darkMode = document.documentElement.classList.contains("dark");
   var items = loadJSON(ITEMS_KEY, null);
 
   function uid() {
@@ -156,6 +157,30 @@
     var line = it.text.split("\n")[0];
     return line.length > 90 ? line.slice(0, 90) + "…" : line;
   }
+  function highlight(plain, q) {
+    var safe = esc(plain);
+    if (!q) return safe;
+    var words = q.split(/\s+/).filter(Boolean);
+    words.forEach(function (w) {
+      var idx = safe.toLowerCase().indexOf(esc(w).toLowerCase());
+      if (idx > -1) safe = safe.slice(0, idx) + "<mark>" + safe.slice(idx, idx + esc(w).length) + "</mark>" + safe.slice(idx + esc(w).length);
+    });
+    return safe;
+  }
+  function groupLabel(ts) {
+    var dayMs = 86400000, now = Date.now();
+    var startToday = new Date(); startToday.setHours(0, 0, 0, 0);
+    if (ts >= startToday.getTime()) return "Today";
+    if (ts >= startToday.getTime() - dayMs) return "Yesterday";
+    if (ts >= startToday.getTime() - 7 * dayMs) return "Earlier this week";
+    return "Earlier";
+  }
+  function expiryBar(it) {
+    if (!it.expiresAt || !settings.expire || isExpired(it)) return "";
+    var total = OTP_TTL_MS, left = Math.max(0, it.expiresAt - Date.now());
+    var pct = Math.min(100, Math.round(left / total * 100));
+    return '<div class="exp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Time until this code expires"><i style="width:' + pct + '%"></i></div>';
+  }
   function isBlurred(it) { return settings.blur && it.sensitive && revealedId !== it.id && !isExpired(it); }
   function prune() {
     var days = Number(settings.retentionDays);
@@ -219,6 +244,8 @@
     });
     var stat = $("statCount");
     if (stat) stat.textContent = all;
+    var sb = $("sbCount");
+    if (sb) sb.textContent = all + (all === 1 ? " memory" : " memories");
   }
 
   function titleForFilter() {
@@ -260,7 +287,10 @@
       }
     } else {
       emptyEl.hidden = true;
-      listEl.innerHTML = vis.map(function (it) {
+      var htmlOut = "", lastGroup = null;
+      vis.forEach(function (it, i) {
+        var grp = groupLabel(it.capturedAt);
+        if (grp !== lastGroup) { htmlOut += '<div class="group-head">' + grp + "</div>"; lastGroup = grp; }
         var gone = isExpired(it);
         var tags = ['<span class="tag">' + KIND_LABEL[it.kind] + "</span>"];
         if (it.pinned) tags.push('<span class="tag pin">Pinned</span>');
@@ -268,12 +298,14 @@
         if (gone) tags.push('<span class="tag exp">Expired</span>');
         else if (it.expiresAt && settings.expire) tags.push('<span class="tag warn" data-countdown="' + it.expiresAt + '">' + countdownText(it) + "</span>");
         var blurCls = (isBlurred(it) || gone) ? " blurred" : (it.text.indexOf("\n") > -1 || it.text.length > 60 ? " plain" : "");
-        var label = esc(previewText(it));
-        return '' +
-          '<div class="clip-card' + (it.id === selectedId ? " selected" : "") + (it.id === freshId ? " fresh" : "") + (gone ? " gone" : "") + '" role="option" aria-selected="' + (it.id === selectedId) + '" tabindex="0" data-id="' + it.id + '">' +
-            '<span class="clip-ico ' + (it.sensitive && it.kind === "text" ? "sensitive" : it.kind) + '">' + I[it.kind === "sensitive" || (it.sensitive && it.kind === "text") ? "sensitive" : it.kind] + "</span>" +
+        var label = isBlurred(it) || gone ? esc(previewText(it)) : highlight(previewText(it), query);
+        var iconKey = (it.kind === "sensitive" || (it.sensitive && it.kind === "text")) ? "sensitive" : it.kind;
+        htmlOut += '' +
+          '<div class="clip-card' + (it.id === selectedId ? " selected" : "") + (it.id === freshId ? " fresh" : "") + (gone ? " gone" : "") + '" role="option" aria-selected="' + (it.id === selectedId) + '" tabindex="0" data-id="' + it.id + '" style="animation-delay:' + Math.min(i * 40, 400) + 'ms">' +
+            '<span class="clip-ico ' + iconKey + '">' + I[iconKey] + "</span>" +
             '<div class="clip-body">' +
               '<div class="clip-preview' + blurCls + '">' + label + "</div>" +
+              expiryBar(it) +
               '<div class="clip-meta">' + tags.join("") + '<span class="clip-time">' + relTime(it.capturedAt) + " · " + esc(it.source) + "</span></div>" +
             "</div>" +
             '<div class="clip-actions">' +
@@ -281,7 +313,8 @@
               '<button type="button" class="icon-btn' + (it.pinned ? " is-pinned" : "") + ' act-pin" data-act="pin" data-id="' + it.id + '" title="' + (it.pinned ? "Unpin" : "Pin") + '" aria-label="' + (it.pinned ? "Unpin" : "Pin") + '">' + I.pin + "</button>" +
             "</div>" +
           "</div>";
-      }).join("");
+      });
+      listEl.innerHTML = htmlOut;
     }
     listEl.scrollTop = scrollTop;
     renderDetail();
@@ -307,8 +340,11 @@
     if (it.host) rows.push(["Site", it.host]);
     if (it.expiresAt) rows.push(["Expires", gone ? "Expired" : (settings.expire ? countdownText(it) : "Kept (auto-expire off)")]);
 
+    var iconKey = (it.kind === "sensitive" || (it.sensitive && it.kind === "text")) ? "sensitive" : it.kind;
     var html = "<h2>Memory details</h2>";
+    html += '<div class="detail-kind"><span class="clip-ico ' + iconKey + '">' + I[iconKey] + '</span><div><div class="detail-kind-name">' + KIND_LABEL[it.kind] + '</div><div class="detail-kind-sub">' + (it.sensitive ? "Sensitive · " : "") + relTime(it.capturedAt) + " · " + esc(it.source) + "</div></div></div>";
     html += '<div class="detail-preview' + ((isBlurred(it) || gone) ? " blurred" : "") + '">' + esc(it.text) + "</div>";
+    if (settings.expire && it.expiresAt && !gone) html += expiryBar(it);
     html += '<dl class="detail-rows">' + rows.map(function (r) {
       return '<div class="detail-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
     }).join("") + "</dl>";
@@ -324,6 +360,7 @@
     html += '<button type="button" class="d-btn" id="dPin">' + (it.pinned ? "Unpin" : "Pin to top of mind") + "</button>";
     html += '<button type="button" class="d-btn danger" id="dDelete">Forget this copy</button>';
     html += "</div>";
+    html += '<p class="detail-hint">Stored only on this Mac. Press <kbd>⌘V</kbd> again anytime to step back to this copy.</p>';
     detailEl.innerHTML = html;
 
     var copyBtn = $("dCopy");
@@ -342,6 +379,19 @@
   function render(freshId) { renderCounts(); renderList(freshId); }
 
   /* ---------------- actions ---------------- */
+  function flashCopied(id) {
+    var btn = listEl.querySelector('.act-copy[data-id="' + id + '"]');
+    if (!btn) return;
+    var prev = btn.innerHTML;
+    btn.classList.add("copied");
+    btn.innerHTML = I.check;
+    btn.setAttribute("aria-label", "Copied");
+    setTimeout(function () {
+      btn.classList.remove("copied");
+      btn.innerHTML = prev;
+      btn.setAttribute("aria-label", "Copy again");
+    }, 1500);
+  }
   function selectAndCopy(id) {
     var it = findItem(id);
     if (!it) return;
@@ -349,6 +399,7 @@
     selectedId = id;
     copyToClipboard(it.text, "Copied again — ready to paste");
     renderList();
+    flashCopied(id);
   }
   function togglePin(id) {
     var it = findItem(id);
@@ -557,16 +608,78 @@
   });
 
   document.querySelectorAll(".dock-item").forEach(function (btn) {
+    var tip = document.createElement("span");
+    tip.className = "dock-tip";
+    tip.textContent = btn.getAttribute("data-dock");
+    btn.appendChild(tip);
     btn.addEventListener("click", function () {
       var name = btn.getAttribute("data-dock");
+      var win = $("appWindow");
       if (name === "Daylight") {
-        $("appWindow").scrollIntoView({ behavior: "smooth", block: "center" });
+        win.classList.remove("closed", "minimized");
+        win.scrollIntoView({ behavior: "smooth", block: "center" });
         toast("Daylight is already awake — remembering everything you copy.");
+      } else if (name === "Trash") {
+        toast("Trash is empty in this demo — forget items with the trash button instead.");
       } else {
         toast(name + " is just a picture here. Daylight is the app remembering what you'd copy from it.");
       }
     });
   });
+
+  /* dock magnification: scale each icon by cursor distance (macOS-style falloff) */
+  var dockEl = document.querySelector(".dock");
+  if (dockEl && window.matchMedia && matchMedia("(hover:hover)").matches) {
+    var dockIcons = dockEl.querySelectorAll(".dock-item");
+    dockEl.addEventListener("mousemove", function (e) {
+      dockIcons.forEach(function (item) {
+        var r = item.getBoundingClientRect();
+        var cx = r.left + r.width / 2;
+        var d = Math.abs(e.clientX - cx);
+        var range = 110;
+        var s = d >= range ? 1 : 1 + 0.55 * Math.cos((d / range) * Math.PI / 2);
+        item.style.transform = "translateY(" + (-6 * (s - 1) / 0.55).toFixed(1) + "px) scale(" + s.toFixed(3) + ")";
+      });
+    });
+    dockEl.addEventListener("mouseleave", function () {
+      dockIcons.forEach(function (item) { item.style.transform = ""; });
+    });
+  }
+
+  /* traffic lights: close / minimize / zoom actually do something */
+  var appWindow = $("appWindow");
+  document.querySelectorAll(".t-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var action = btn.getAttribute("data-win");
+      if (action === "close") {
+        appWindow.classList.add("closed");
+        toast("Daylight closed — click its dock icon to bring it back.");
+      } else if (action === "minimize") {
+        appWindow.classList.toggle("minimized");
+        toast(appWindow.classList.contains("minimized") ? "Minimized. Click the dock icon to restore." : "Back from the dock.");
+      } else if (action === "zoom") {
+        var wide = appWindow.style.getPropertyValue("--win-w") === "min(1400px,calc(100vw - 16px))";
+        appWindow.style.setProperty("--win-w", wide ? "" : "min(1400px,calc(100vw - 16px))");
+        toast(wide ? "Window back to normal size." : "Zoomed — more room for memories.");
+      }
+    });
+  });
+
+  /* dusk (dark) mode toggle, persisted */
+  var themeBtn = $("themeToggle");
+  function paintTheme() {
+    var dark = document.documentElement.classList.contains("dark");
+    if (themeBtn) themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var dark = document.documentElement.classList.toggle("dark");
+      settings.darkMode = dark;
+      save(); paintTheme();
+      toast(dark ? "Dusk mode on — easier on the eyes after dark." : "Daylight mode on — back to the morning look.");
+    });
+  }
+  paintTheme();
 
   function moveSelection(delta) {
     var vis = visibleItems();

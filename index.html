@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daylight — Clipboard Time Machine for Mac</title>
+<script>document.documentElement.classList.toggle("dark", (function(){try{return JSON.parse(localStorage.getItem("daylight.settings.v1")||"{}").darkMode===true}catch(e){return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches}})());</script>
 <meta name="description" content="Daylight remembers everything you copy on your Mac — locally, privately, forever searchable. No account. Nothing uploaded.">
 <meta name="theme-color" content="#ff9a3d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ff9a3d'/%3E%3Ccircle cx='50' cy='52' r='20' fill='white'/%3E%3Cg stroke='white' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M50 10v10M50 84v-8M10 52h10M80 52H90M22 24l7 7M71 73l7 7M78 24l-7 7M29 73l-7 7'/%3E%3C/g%3E%3C/svg%3E">
@@ -25,6 +26,10 @@
     </nav>
   </div>
   <div class="menubar-right">
+    <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dusk mode (dark)" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.5 8.5 0 0 1 9.8 3.4a.7.7 0 0 0-.9-.9 10 10 0 1 0 12.6 12.6.7.7 0 0 0-.9-.9z"/></svg>
+      <span>Dusk</span>
+    </button>
     <span class="menubar-status local-badge" title="Everything stays on this Mac">
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4.5"/></svg>
       Local only
@@ -43,7 +48,15 @@
 <!-- App window -->
 <main class="window" id="appWindow">
   <div class="titlebar">
-    <div class="traffic" aria-hidden="true"><i class="t-red"></i><i class="t-yellow"></i><i class="t-green"></i></div>
+    <div class="traffic" role="group" aria-label="Window controls">
+      <button type="button" class="t-btn t-red" data-win="close" aria-label="Close window"><svg viewBox="0 0 24 24" width="8" height="8" stroke="#5b0d08" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <button type="button" class="t-btn t-yellow" data-win="minimize" aria-label="Minimize window"><svg viewBox="0 0 24 24" width="9" height="9" stroke="#6b4a00" stroke-width="2.6" stroke-linecap="round"><path d="M4 12h16"/></svg></button>
+      <button type="button" class="t-btn t-green" data-win="zoom" aria-label="Zoom window"><svg viewBox="0 0 24 24" width="8" height="8" fill="#045a12"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#045a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="win-title" aria-hidden="true">
+      <span class="win-title-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2.2 2.2M17.3 17.3l2.2 2.2M19.5 4.5l-2.2 2.2M6.7 17.3l-2.2 2.2"/></svg></span>
+      <span>Daylight</span><span class="win-title-dim">— Clipboard Time Machine</span>
+    </div>
     <label class="search-pill">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input id="searchInput" type="search" placeholder="Search everything you ever copied…" autocomplete="off" aria-label="Search copied items">
@@ -118,6 +131,12 @@
     <!-- Detail pane -->
     <aside class="detail-pane" id="detailPane" aria-live="polite"></aside>
   </div>
+
+  <footer class="statusbar" aria-label="Keyboard shortcuts">
+    <span class="sb-item local"><i class="sb-dot"></i>Local only · 0 bytes uploaded</span>
+    <span class="sb-mid"><kbd>⌘K</kbd> search · <kbd>⌘V</kbd> again = time-travel · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>↵</kbd> copy</span>
+    <span class="sb-item" id="sbCount">0 memories</span>
+  </footer>
 </main>
 
 <!-- Clipboard simulator: the viral demo loop -->
@@ -143,6 +162,9 @@
   <button type="button" class="dock-item active" data-dock="Daylight" aria-label="Daylight, running"><span class="dock-icon daylight"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="white" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2.2 2.2M17.3 17.3l2.2 2.2M19.5 4.5l-2.2 2.2M6.7 17.3l-2.2 2.2"/></svg></span><i class="dock-dot"></i></button>
   <button type="button" class="dock-item" data-dock="Notes" aria-label="Notes"><span class="dock-icon notes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span></button>
   <button type="button" class="dock-item" data-dock="Terminal" aria-label="Terminal"><span class="dock-icon term"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M12 19h7"/></svg></span></button>
+  <button type="button" class="dock-item" data-dock="Photos" aria-label="Photos"><span class="dock-icon photos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="#ff6482" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></span></button>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button type="button" class="dock-item" data-dock="Trash" aria-label="Trash"><span class="dock-icon trash"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5a6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></span></button>
 </nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
