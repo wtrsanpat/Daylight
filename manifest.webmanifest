@@ -1,0 +1,9 @@
+{
+  "name": "Daylight — Clipboard Time Machine",
+  "short_name": "Daylight",
+  "description": "Everything you copy, remembered locally on your Mac. Nothing uploaded.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffe9c9",
+  "theme_color": "#ff9a3d"
+}
